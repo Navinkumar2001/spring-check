@@ -11,37 +11,34 @@ It is plain Java with no libraries, and it needs no API key. Your code is never 
 | Rule | The mistake |
 |---|---|
 | `hardcoded-secret` | A password, secret, token or API key written in `application.properties` or `application.yml` |
-| `field-injection` | `@Autowired` on a field instead of a constructor |
-| `private-transactional` | `@Transactional` on a `private` method, which Spring ignores |
-| `private-async` | `@Async` on a `private` method, which Spring ignores |
-| `missing-valid` | `@RequestBody` without `@Valid` or `@Validated`, so validation annotations are skipped |
-| `request-mapping-any-method` | `@RequestMapping` on a method without `method`, which accepts GET, POST, DELETE and the rest |
-| `system-out` | `System.out.println` instead of a logger |
-| `open-requests` | `.anyRequest().permitAll()` leaving unmatched endpoints open to everyone |
-| `empty-catch` | An empty catch block that silently ignores an exception |
-| `error-stacktrace` | `server.error.include-stacktrace=always`, which sends stack traces to anyone who triggers an error |
-| `print-stack-trace` | `e.printStackTrace()`, which skips the logger so errors are easy to miss in production |
+| `field-injection` | `@Autowired` on a field, instead of passing it through the constructor |
+| `controller-returns-entity` | A `@RestController` that returns an `@Entity`, so your table fields become your API |
+| `missing-valid` | A `@RequestBody` parameter with no `@Valid`, so your validation rules never run |
+| `open-in-view` | `spring.jpa.open-in-view` left on, which is the default |
 
-A default value counts too: `${API_KEY:my-real-key}` still puts the key in your repo.
+It also warns when a file has more than 300 lines (`large-file`) or a method more than 50 (`large-method`).
 
 ## Use it on GitHub
 
-Create `.github/workflows/spring-check.yml` in your project:
+Add a file called `.github/workflows/spring-check.yml`:
 
 ```yaml
 name: Spring Check
-on: [push, pull_request]
-permissions:
-  contents: read
+
+on:
+  pull_request:
+
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
       - uses: Siddardha-CH/spring-check@v0.2.0
 ```
 
-If your Spring project is in a subfolder, add its path:
+That is all. On every pull request, Spring Check looks at the code and says what is wrong and how to fix it.
+
+By default it checks the whole repository. To check one folder instead:
 
 ```yaml
       - uses: Siddardha-CH/spring-check@v0.2.0
@@ -51,50 +48,55 @@ If your Spring project is in a subfolder, add its path:
 
 The check fails if it finds a problem.
 
-Pinning a release tag like `@v0.2.0` keeps new rules from failing your build until you choose to update. See the [changelog](CHANGELOG.md) for what each release adds.
+To report problems without failing the step, set `fail-on-problems` to `false` (it defaults to `true`):
 
-## Use it on your computer
+```yaml
+      - uses: Siddardha-CH/spring-check@v0.2.0
+        with:
+          fail-on-problems: 'false'
+```
 
-You need Java 17 or later.
+Problems are still printed, but the step passes. A crash (exit code 2) still fails the step.
+
+## Try it now
 
 ```bash
 git clone https://github.com/Siddardha-CH/spring-check.git
 cd spring-check
 javac -d out src/springcheck/*.java
-java -cp out springcheck.Main ../my-project
+java -cp out springcheck.Main examples
 ```
 
-Example output:
+You will see it find 5 problems in the example project.
 
-```
-src/main/resources/application.properties:6 [hardcoded-secret] spring.datasource.password has its value in the file. Read it from an environment variable, like ${MY_SECRET}.
-1 problem(s) found
+## Run it on your own project
+
+```bash
+java -cp out springcheck.Main /path/to/your/project
 ```
 
-To list all available rules in alphabetical order without scanning any files:
+It prints every problem, then exits with `1` if it found any and `0` if it did not. That is how it fails a build.
+
+To see every rule and how to fix it:
 
 ```bash
 java -cp out springcheck.Main --list-rules
 ```
 
-## Ignoring a line
+## Turn off a rule
 
-Add `spring-check:ignore` in a comment on the same line to skip a known exception:
+Put a file called `.springcheck.yml` in your project:
 
-```java
-System.out.println("Starting"); // spring-check:ignore
+```yaml
+disabled:
+  - field-injection
+  - large-file
 ```
-
-```properties
-app.demo.password=demo # spring-check:ignore
-```
-
-## Limits
-
-Spring Check reads your code line by line, so it can miss problems or flag something that is fine. It is a helper, not a security scanner. If you find a wrong result, please open an issue.
 
 ## Contributing
 
-Beginners are welcome. Each rule is one small Java class, so adding one makes a good first pull request. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
+New to open source? This is a good place to start. The code is small and plain, and every rule is one simple check.
 
-Built with help from Claude. Licensed under [MIT](LICENSE).
+Look at the [good first issues](https://github.com/Siddardha-CH/spring-check/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). Comment on one to claim it, then open a pull request.
+
+Want to add a rule? Read [CONTRIBUTING.md](CONTRIBUTING.md). It walks you through it.
