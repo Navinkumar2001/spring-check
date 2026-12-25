@@ -2,6 +2,22 @@
 
 All notable changes to Spring Check are listed here. The project uses [semantic versioning](https://semver.org/); before 1.0, a minor version can add rules that find new problems in code that passed before.
 
+## [Unreleased]
+
+### Added
+
+- `print-stack-trace`: `e.printStackTrace()`, which skips the logger (#1, #54 by @HEMANTHSWAMY26).
+- `plain-text-passwords`: `NoOpPasswordEncoder`, which stores passwords in plain text (#48, #52 by @UpstateAllstarz).
+- `sql-concatenation`: SQL built by adding a value to a string in the first argument of a query call (#61, #63 by @thecodeworm).
+- `transactional-self-call`: a `@Transactional` method called from inside its own class, which skips the proxy (#35, #67 by @thecodeworm).
+- `h2-console`: `spring.h2.console.enabled=true` or `web-allow-others=true` (#58, #68 by @rz7mong).
+- `eager-collection`: `FetchType.EAGER` on a `@OneToMany` or `@ManyToMany` collection (#47, #69 by @Diqzhk).
+- `--format json` and `--format sarif`, for scripts and GitHub code scanning (#50, #64, #32, #65 by @thecodeworm).
+- A `.spring-check` file in the checked folder turns rules off for that project (#34, #66 by @thecodeworm).
+- The GitHub Action takes `fail-on-problems: false` to report problems without failing the step (#29, #56 by @wooyun240623-svg).
+- `docs/rules.md` explains each rule with a before and after (#57 by @z500-dev).
+- A test checks that the README lists every rule (#30, #55 by @yyych159321).
+
 ## [0.2.0] - 2026-12-24
 
 ### Added
