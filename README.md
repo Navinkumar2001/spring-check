@@ -56,6 +56,16 @@ If your Spring project is in a subfolder, add its path:
 
 The check fails if it finds a problem.
 
+### Reporting without failing
+
+To report problems without failing the build, set `fail-on-problems` to `false` (it defaults to `true`):
+
+```yaml
+      - uses: Siddardha-CH/spring-check@v0.2.0
+        with:
+          fail-on-problems: false
+```
+
 Pinning a release tag like `@v0.2.0` keeps new rules from failing your build until you choose to update. See the [changelog](CHANGELOG.md) for what each release adds.
 
 ## Use it on your computer
